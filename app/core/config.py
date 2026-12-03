@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.prompts.ticket_classification import PromptStrategy
 
+DEVELOPMENT_API_KEY = "development-only-key"
+
 
 class Settings(BaseSettings):
     """Configurações gerais da aplicação."""
@@ -15,12 +17,13 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     app_name: str = "AI Service"
     app_version: str = "0.1.0"
     environment: str = "development"
-    internal_api_key: SecretStr = SecretStr("development-only-key")
+    internal_api_key: SecretStr = SecretStr(DEVELOPMENT_API_KEY)
 
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-5-mini"
@@ -61,6 +64,19 @@ class Settings(BaseSettings):
         ge=100,
         le=4_000,
     )
+
+    @model_validator(mode="after")
+    def validate_internal_api_key(self) -> "Settings":
+        key = self.internal_api_key.get_secret_value().strip()
+        if not key or (
+            self.environment.strip().lower() != "development"
+            and key == DEVELOPMENT_API_KEY
+        ):
+            raise ValueError(
+                "Configure INTERNAL_API_KEY with a non-empty, private value "
+                "outside development."
+            )
+        return self
 
     @model_validator(mode="after")
     def validate_rag_chunk_overlap(self) -> "Settings":

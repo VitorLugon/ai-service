@@ -43,5 +43,14 @@ jobs:
       - name: Run mypy
         run: mypy app
 
+      - name: Prepare verified tokenizer cache
+        env:
+          TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken
+        run: python -m scripts.prepare_tokenizer_cache --download
+
       - name: Run tests with coverage
-        run: pytest
+        env:
+          TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken
+        run: |
+          python -m scripts.prepare_tokenizer_cache
+          pytest

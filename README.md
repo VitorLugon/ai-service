@@ -26,17 +26,23 @@ powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 ```
 
-Open `http://127.0.0.1:8000/docs` for Swagger UI. Health checks and application tests require no OpenAI API key. Token-counting tests need the `tiktoken` encoding asset in the local cache for offline runs. Live classification, embeddings and generation require `OPENAI_API_KEY`. Before using search or RAG, activate the virtual environment and run `python -m scripts.index_knowledge_base` to index the synthetic articles. The indexing command and live provider operations can incur usage charges.
+Open `http://127.0.0.1:8000/docs` for Swagger UI. Health checks and application tests require no OpenAI API key. Token-counting tests use the real `tiktoken` encoding from a verified local cache. Live classification, embeddings and generation require `OPENAI_API_KEY`. Before using search or RAG, activate the virtual environment and run `python -m scripts.index_knowledge_base` to index the synthetic articles. The indexing command and live provider operations can incur usage charges.
 
 ## Testing and evaluation
 
+Prepare and verify the tokenizer cache after installing dependencies.
+
 ```text
+python -m scripts.prepare_tokenizer_cache --download
+python -m scripts.prepare_tokenizer_cache
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy app
 python -m scripts.evaluate_rag_offline
 ```
+
+The one-time download retrieves a public tokenizer asset. For an offline machine, transfer the asset and run `python -m scripts.prepare_tokenizer_cache --from-file <path>`. The script verifies the upstream SHA-256 before installing it. Use the same `TIKTOKEN_CACHE_DIR` for preparation and tests if you set a custom location.
 
 Pytest uses provider doubles and temporary local Chroma collections. Coverage includes branches and enforces a 90% gate. GitHub Actions runs the lint, formatting, type and coverage checks on pushes and pull requests targeting `main`, and supports manual runs.
 
@@ -46,7 +52,7 @@ Retrieval evaluation measures Hit Rate@k, Recall@k and mean reciprocal rank on 1
 
 ## Status and technical documentation
 
-The RAG feature branch contains the service implementation. HelpDeskLite remains a proposed consumer. Chroma persistence is local, and the included data is synthetic. Configure a strong `INTERNAL_API_KEY` before exposing the service outside local development.
+The RAG feature branch contains the service implementation. HelpDeskLite remains a proposed consumer. Chroma persistence is local, and the included data is synthetic. Set `ENVIRONMENT` explicitly and configure a strong `INTERNAL_API_KEY` before deployment. A blank key is rejected. The public default is accepted only in development.
 
 - [Architecture](docs/architecture.md) and [engineering decisions](docs/decisions/)
 - [Evaluation methodology and results](docs/evaluation.md) and [RAG evaluation](docs/rag-evaluation.md)
