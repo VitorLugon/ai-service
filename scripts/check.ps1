@@ -39,6 +39,10 @@ Invoke-Check "mypy" {
     & $pythonPath -m mypy app
 }
 
+Invoke-Check "Cache do tokenizer" {
+    & $pythonPath -m scripts.prepare_tokenizer_cache
+}
+
 Invoke-Check "Testes e cobertura" {
     & $pythonPath -m pytest
 }
