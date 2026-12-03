@@ -57,3 +57,34 @@ The RAG feature branch contains the service implementation. HelpDeskLite remains
 - [Architecture](docs/architecture.md) and [engineering decisions](docs/decisions/)
 - [Evaluation methodology and results](docs/evaluation.md) and [RAG evaluation](docs/rag-evaluation.md)
 - [Technical reference and milestone walkthrough](docs/technical-reference.md)
+
+## Portfolio evidence
+
+PORT-02 recorded 597 offline tests passing and 95.16% coverage with branch measurement. The recorded classification evaluation had 12 synthetic tickets and 11 correct categories, 12 correct priorities, and 11 jointly correct assignments for each tested prompt strategy. The offline RAG evaluator covers 16 synthetic cases and uses simulated retrieval and generation.
+
+The checked-in results describe small synthetic datasets. Production latency and answer quality remain unmeasured. HelpDesk Lite is a planned consumer.
+
+[Read the case study and screenshot inventory](docs/portfolio-case-study.md).
+
+![Swagger endpoint overview](docs/portfolio-assets/openapi-overview.png)
+
+## Portfolio architecture
+
+```mermaid
+flowchart LR
+  Client[Internal client] --> API[FastAPI and Pydantic contracts]
+  API --> Auth[Internal API-key check]
+  Auth --> Classify[Structured ticket classification]
+  Auth --> Search[Embedding search and RAG orchestration]
+  Classify --> Responses[OpenAI Responses API]
+  Search --> Embed[OpenAI embeddings API]
+  Search --> Chroma[(Local persistent Chroma)]
+  Search --> Context[Bounded context and source attribution]
+  Context --> Responses
+  Articles[Synthetic knowledge articles] --> Index[Indexing CLI]
+  Index --> Embed
+  Index --> Chroma
+  Fixtures[Synthetic evaluation cases] --> Eval[Offline evaluator with simulated pipeline]
+  CI[Verified tokenizer, Ruff, mypy and pytest] --> API
+  HelpDesk[HelpDesk Lite integration planned] -.-> Client
+```

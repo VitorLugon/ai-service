@@ -1,0 +1,10 @@
+Cases: 16
+Answer cases: 12
+No-evidence cases: 4
+
+Retrieval hit rate: 1.0000
+Source hit rate: 1.0000
+Mean keyword coverage: 1.0000
+Correct refusal rate: 1.0000
+False refusal rate: 0.0000
+Unsupported answer rate: 0.0000
